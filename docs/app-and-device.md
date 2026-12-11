@@ -178,6 +178,8 @@ The app reads the disk size to identify a probable original hard drive. Refer to
 1. It identifies an iPod with a Samsung CPU (iPod classic). Its directory is at the value at 0x104 + 0x1000, because it uses 4096-byte sectors (`FirmwarePartition.samsungImageHeader`). Refer to [re/ipod-classic-6g.md](../re/ipod-classic-6g.md).
 2. It reads the model code in the osos directory entry (`vers >> 8`). The iPod Video has 0xB0.
 
+The model code is 0xB0 on the 5G and on the 5.5G. iPodFirm supports only the 5.5G. At each refresh, the app reads `ModelNumStr` in `iPod_Control/Device/SysInfo` (`IPodDisk.generation`). The model numbers A002, A003, A146 and A147 give the 5G. A444, A446, A448, A450 and A664 give the 5.5G. A different value or no file gives `unknown`. For a 5G, the iPod pane and the flash confirmation show a warning. The app does not stop the flash. For `unknown`, the app shows no warning. The fault report gives the generation.
+
 `Operations.flash` also refuses a flash to an iPod that has a Rockbox boot loader (`FirmwareFlasher.refuseRockbox`). It returns the code `rockbox`, and the app shows the alert "Cannot Flash" before it writes a byte. The test is `FirmwarePartition.hasAddedBootLoader`: the entryOffset of osos is not 0. Rockbox `ipodpatcher` uses the same test to find its boot loader. This value is 0 in the Apple firmware 1.3, in a firmware file from iPodFirm and in the backup of the iPod of the author (measured on 15 November 2026). iPodFirm never changes the value. Thus the check has no effect on an iPod without an added boot loader. The alert tells the user the cause, the reason and the correction. If the boot loader contains the text "rockbox" (`addedBootLoaderIsRockbox`), the alert names Rockbox. If not, the alert names a boot loader that is not from Apple. A restore of a backup and the rescue restore continue.
 
 ### The Rockbox check
@@ -345,7 +347,7 @@ The app writes these files on the mounted iPod volume. A patch can also write fi
 | `iPod_Control/iTunes/IC-Info.sidb` | **Install Games** with a key file that the owner chose (a copy of the owner's own file; the app never makes it) | The iPod firmware (the games) |
 | `iPod_Control/iTunes/iPodFirmAlbumCache` | The `album-art` patch on the iPod (version 2.8 and later), after it has all album covers in memory | `album-art` patch |
 | `iPod_Control/iTunes/iPodFirmAlbumArtStats` | The `album-art` patch on the iPod, only in a measurement build (`ALBUM_ART_STATS` 1; off since version 3.2) | `re/album-art-stats.py` |
-| `iPod_Control/Device/SysInfo` | iTunes or Finder. The app does not write it. | iPodFirm: three keys for a report (`IPodDisk.sysInfoReport`) |
+| `iPod_Control/Device/SysInfo` | iTunes or Finder. The app does not write it. | iPodFirm: three keys for a report (`IPodDisk.sysInfoReport`), and `ModelNumStr` for the 5G warning (`IPodDisk.generation`) |
 | `iPod_Control/Device/Preferences` (only byte 0x8b) | A flash or restore of a firmware without `shuffle-album-mix`: Album Mix off. Refer to [safety.md](safety.md). | The iPod firmware (its settings) |
 | `iPod_Control/iTunes/iPodFirmPlaylistArt/*.png` | "Choose Image…" in Playlist Artwork | iPodFirm (the next thumbnail file) |
 | `iPod_Control/iTunes/iPodFirmDarkMode` | The `dark-mode` patch on the iPod | `dark-mode` patch |

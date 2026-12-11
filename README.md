@@ -1,6 +1,6 @@
 # iPodFirm
 
-iPodFirm is a Mac app that adds new features to the iPod Video (5th generation and 5.5th generation). Examples are Dark Mode, small album artwork in the lists, Cover Flow and an Album Artists menu. Other examples are Playlist Folders, Up Next, Search on the iPod 5G and PoC USB-C headphone support. The app can also change the pictures and the text of the firmware, and copy your purchased iPod games to the iPod.
+iPodFirm is a Mac app that adds new features to the iPod Video 5.5th generation (5.5G). Examples are Dark Mode, small album artwork in the lists, Cover Flow and an Album Artists menu. Other examples are Playlist Folders, Up Next and PoC USB-C headphone support. The app can also change the pictures and the text of the firmware, and copy your purchased iPod games to the iPod.
 
 iPodFirm changes the Apple operating system of the iPod ("RetailOS", firmware 1.3). It does not replace it, like Rockbox does. The iPod keeps its menus, its music library and its sync with Finder or iTunes.
 
@@ -21,11 +21,13 @@ At the first launch, the app shows these terms. You must accept them before you 
 ## What you need
 
 - A Mac with Apple silicon (M1 or later) and macOS 14 or later. The app does not operate on an Intel Mac or on Windows.
-- An iPod Video (5th generation or 5.5th generation) with the Apple firmware 1.3.
+- An iPod Video 5.5th generation (5.5G) with the Apple firmware 1.3. The 5th generation (5G) is not supported.
 - An iPod that is formatted for Mac. The author did not test an iPod that is formatted for Windows.
 - A charged battery. An iPod with an empty battery cannot show disk mode for a recovery.
 
-The author tested iPodFirm on an iPod 5.5th generation (64 MB of RAM) with 1 TB of flash storage. The 5th generation uses the same firmware, thus the patches should also operate on it. This is not tested.
+The author tested iPodFirm on an iPod 5.5th generation (64 MB of RAM) with 1 TB of flash storage.
+
+**CAUTION:** iPodFirm supports only the iPod 5.5G. The iPod 5G uses the same firmware file, but its firmware partition can have a different layout. A flash to a 5G can fail. If the app finds an iPod 5G, it shows a warning in the iPod pane and before a flash. Refer to [Other iPod models](#other-ipod-models).
 
 ## Install the app
 
@@ -110,7 +112,7 @@ The table shows the status that the test notes record. For the full test record,
 | Instant Save | i | Saves each change in Settings > Main Menu immediately. Without it, the iPod saves the change only when it sleeps. | Yes |
 | Battery Percentage | y | Shows the battery as an icon, a percentage or both. It can use Apple data or a curve from a larger battery. The options are in the Patches pane. | No. Tested in the emulator only. |
 | No EU Volume Limit | v | Removes the volume limit of iPods for the EU. | No. The test needs an iPod for the EU. |
-| Search on the 5G | e | Shows the Search menu on the iPod 5G. Firmware 1.3 shows it only on the 5.5G. On a 5.5G, the patch changes nothing. | No. RetroCux tested the same byte on a 5G. |
+| Search on the 5G | e | Shows the Search menu on the iPod 5G. Firmware 1.3 shows it only on the 5.5G. On a 5.5G, the patch changes nothing. iPodFirm does not support the 5G. | No. RetroCux tested the same byte on a 5G. |
 | Click Only on the Speaker | p | The click of the click wheel plays only from the speaker in the iPod, not in the headphones. | Yes |
 | Shuffle Fixes | f | Corrects four errors in the shuffle. The most important: with more than 32767 songs, the shuffle writes outside the list and the order is wrong. | Yes |
 | Up Next | n | Hold Select on a song, an album or an artist while music plays: the songs play next (Play Next) or after the last song (Play Last). Settings > Hold Select selects the action: Play Next, Play Last, On-The-Go or Cover Flow (in the Albums list, with the Cover Flow patch). | Yes (version 0.5) |
@@ -373,6 +375,10 @@ The note [re/firmware-library.md](re/firmware-library.md) gives the library of C
 ## Other iPod models
 
 The author has only an iPod 5.5G. Thus the author does not add support for other models or for other firmware versions.
+
+### The iPod 5G
+
+The iPod 5G is not supported. The app reads the model number in `iPod_Control/Device/SysInfo` (5G: A002, A003, A146 and A147). For a 5G, the app shows a warning, but it does not stop the flash. Support for the 5G needs research on a clone of the drive of a real iPod 5G. The clone must include the firmware partition. If you can supply a clone, open an issue on GitHub.
 
 To add a model, make a fork of the project. Each model and each firmware version needs new research in Ghidra: the functions, the addresses and the hooks. Use this repository as a reference, and use a real iPod for the tests. For the steps, refer to [docs/porting.md](docs/porting.md).
 

@@ -59,6 +59,8 @@ final class AppModel: ObservableObject {
     }
     /// iPods for which an operation gave OperationResult.unsupportedIPod (for example an iPod classic).
     @Published var unsupportedIPods: Set<IPodDisk> = []
+    /// The generation of each connected iPod, by disk, from SysInfo. The app reads it at each refresh.
+    @Published var ipodGenerations: [String: IPodDisk.Generation] = [:]
     /// The name of the connected iPod that iTunes set. Nil if the iPod has no music database.
     @Published var ipodLibraryName: String?
     @Published var backups: [BackupInfo] = []
@@ -393,6 +395,9 @@ final class AppModel: ObservableObject {
     /// True if an operation found that the selected iPod is not an iPod Video.
     var currentIPodIsUnsupported: Bool { currentIPod.map { unsupportedIPods.contains($0) } ?? false }
 
+    /// The generation of the selected iPod. iPodFirm supports only the 5.5G. A 5G gets a warning, not a block.
+    var currentIPodGeneration: IPodDisk.Generation { currentIPod.flatMap { ipodGenerations[$0.disk] } ?? .unknown }
+
     /// The state of the iPod in the sidebar.
     /// The name of the connected iPod: the name in its music database, or else the name of its volume.
     var currentIPodName: String? { currentIPod.map { ipodLibraryName ?? $0.volumeName ?? $0.mediaName } }
@@ -430,7 +435,7 @@ final class AppModel: ObservableObject {
     /// The lines about the iPod in a report.
     private var ipodReportLines: [String] {
         guard let ipod = currentIPod else { return ["iPod: none"] }
-        return ["iPod: \(ipod.mediaName), \(ipod.size) bytes, block size \(ipod.blockSize)" + (currentIPodIsUnsupported ? ", not supported" : ""),
+        return ["iPod: \(ipod.mediaName), \(ipod.size) bytes, block size \(ipod.blockSize)" + (currentIPodIsUnsupported ? ", not supported" : "") + ", generation \(currentIPodGeneration.rawValue)",
                 "  \(ipod.sysInfoReport), original drive: \(IPodDisk.likelyOriginalHDD(size: ipod.size).map { "probably \($0) GB" } ?? "no")"]
     }
 
@@ -2058,6 +2063,8 @@ final class AppModel: ObservableObject {
             AppLog.info("iPods found: \(found.isEmpty ? "none" : found.joined(separator: ", "))")
             if selectedIPod == nil || !ipods.contains(where: { $0.disk == selectedIPod }) { selectedIPod = ipods.first?.disk }
             unsupportedIPods.formIntersection(ipods)
+            let disks = ipods
+            ipodGenerations = await Task.detached { Dictionary(uniqueKeysWithValues: disks.map { ($0.disk, $0.generation) }) }.value
         } catch { fail("Cannot List Disks", error) }
         refreshBackups()
         await readIPodLibraryName()

@@ -303,6 +303,16 @@ final class ModelCheckTests: XCTestCase {
         XCTAssertEqual(IPodDisk.reportSysInfo("pszSerialNumber: ABC123"), "SysInfo: no model data")
     }
 
+    func testIPodGeneration() {
+        XCTAssertEqual(IPodDisk.generation(sysInfo: "ModelNumStr: xA002\n"), .five)
+        XCTAssertEqual(IPodDisk.generation(sysInfo: "BoardHwName: iPod Q45\nModelNumStr: MA147\n"), .five)
+        XCTAssertEqual(IPodDisk.generation(sysInfo: "ModelNumStr: xA450\n"), .fiveFive)
+        XCTAssertEqual(IPodDisk.generation(sysInfo: "ModelNumStr: MA664"), .fiveFive)
+        XCTAssertEqual(IPodDisk.generation(sysInfo: "ModelNumStr: MB029\n"), .unknown)
+        XCTAssertEqual(IPodDisk.generation(sysInfo: "pszSerialNumber: ABC123"), .unknown)
+        XCTAssertEqual(IPodDisk.generation(sysInfo: ""), .unknown)
+    }
+
     /// A small partition with the layout of the iPod classic 6G firmware 1.1.2: the directory at
     /// 0x4000 + 0x1000, rsrc first, and an osos that starts with an "8702" image header.
     func classicPartition(header: String = "8702") -> [UInt8] {

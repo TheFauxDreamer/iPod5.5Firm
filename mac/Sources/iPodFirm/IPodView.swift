@@ -38,8 +38,12 @@ struct IPodView: View {
                     }
                 }
                 if model.currentIPodIsUnsupported {
-                    Label("Unsupported iPod. This iPod is not an iPod Video (5G/5.5G). iPodFirm does not back up, flash or restore it.",
+                    Label("Unsupported iPod. This iPod is not an iPod Video. iPodFirm does not back up, flash or restore it.",
                           systemImage: "xmark.octagon.fill").labelStyle(StatusLabelStyle(tint: .red))
+                } else if model.currentIPodGeneration == .five {
+                    Label(FiveGWarning.text, systemImage: "exclamationmark.triangle.fill")
+                        .labelStyle(StatusLabelStyle(tint: .orange))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 HStack {
                     Button("Back Up iPod") { Task { await model.backupNow() } }
@@ -280,6 +284,11 @@ struct BackupTag: View {
     }
 }
 
+/// The warning for an iPod 5G. iPodFirm supports only the iPod 5.5G.
+enum FiveGWarning {
+    static let text = "This iPod is an iPod 5G. iPodFirm supports only the iPod 5.5G. The firmware partition of a 5G can have a different layout. A flash can fail."
+}
+
 struct FlashConfirmSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) var dismiss
@@ -306,6 +315,11 @@ struct FlashConfirmSheet: View {
                         .labelStyle(StatusLabelStyle(tint: .orange))
                         .fixedSize(horizontal: false, vertical: true)
                 }
+            }
+            if plan.reason == "flash", model.ipodGenerations[plan.ipod.disk] == .five {
+                Label(FiveGWarning.text, systemImage: "exclamationmark.triangle.fill")
+                    .labelStyle(StatusLabelStyle(tint: .red))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if plan.result.removesBootLoader {
                 Label(RockboxWarning.flashText, systemImage: "exclamationmark.triangle.fill")

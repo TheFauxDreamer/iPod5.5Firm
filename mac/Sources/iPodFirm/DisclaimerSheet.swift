@@ -26,6 +26,7 @@ struct DisclaimerSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("• The software comes with no warranty. A flash could make the iPod unusable.")
                 Text("• Use the software at your own risk. The author is not responsible for damage to your iPod, or loss of your music.")
+                Text("• iPodFirm supports only the iPod 5.5G with the Apple firmware 1.3. The iPod 5G is not supported.")
                 Text("• This is a personal project. The author does not give technical support to each person.")
                 Text("• iPodFirm is not affiliated with Apple Inc. Apple and iPod are trademarks of Apple Inc.")
             }

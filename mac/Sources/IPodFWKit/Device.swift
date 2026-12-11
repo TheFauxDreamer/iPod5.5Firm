@@ -28,12 +28,45 @@ public struct IPodDisk: Codable, Identifiable, Hashable {
         return shown.isEmpty ? "SysInfo: no model data" : "SysInfo: " + shown.joined(separator: ", ")
     }
 
+    /// The text of `iPod_Control/Device/SysInfo` on the mounted volume, or nil if the file is not there.
+    var sysInfoText: String? {
+        guard let volumeName else { return nil }
+        let file = URL(fileURLWithPath: "/Volumes").appendingPathComponent(volumeName).appendingPathComponent("iPod_Control/Device/SysInfo")
+        guard let data = try? Data(contentsOf: file) else { return nil }
+        return String(decoding: data, as: UTF8.self)
+    }
+
     /// The model data of `iPod_Control/Device/SysInfo` on the mounted volume, for a report.
     public var sysInfoReport: String {
-        guard let volumeName else { return "SysInfo: none" }
-        let file = URL(fileURLWithPath: "/Volumes").appendingPathComponent(volumeName).appendingPathComponent("iPod_Control/Device/SysInfo")
-        guard let data = try? Data(contentsOf: file) else { return "SysInfo: none" }
-        return Self.reportSysInfo(String(decoding: data, as: UTF8.self))
+        sysInfoText.map(Self.reportSysInfo) ?? "SysInfo: none"
+    }
+
+    /// The generation of an iPod Video. The firmware directory is the same on the 5G and the 5.5G,
+    /// thus only the model number in SysInfo shows the generation.
+    public enum Generation: String {
+        case fiveFive = "5.5G", five = "5G", unknown
+    }
+
+    /// The model numbers of the iPod 5G and the iPod 5.5G, without the first letter (for example "M" or "x").
+    static let fiveModelNumbers = ["A002", "A003", "A146", "A147"]
+    static let fiveFiveModelNumbers = ["A444", "A446", "A448", "A450", "A664"]
+
+    /// The generation from the text of a SysInfo file. A missing or different `ModelNumStr` gives `unknown`.
+    public static func generation(sysInfo text: String) -> Generation {
+        for line in text.split(whereSeparator: \.isNewline) {
+            let parts = line.split(separator: ":", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+            guard parts.count == 2, parts[0] == "ModelNumStr" else { continue }
+            let number = String(parts[1].suffix(4)).uppercased()
+            if fiveModelNumbers.contains(number) { return .five }
+            if fiveFiveModelNumbers.contains(number) { return .fiveFive }
+            return .unknown
+        }
+        return .unknown
+    }
+
+    /// The generation of this iPod from SysInfo on the mounted volume.
+    public var generation: Generation {
+        sysInfoText.map(Self.generation) ?? .unknown
     }
 
     /// The drive sizes of the original iPod 5G and 5.5G, in GB (10^9 bytes, as Apple marks them).

@@ -166,7 +166,7 @@ public final class FirmwarePartition {
         return (dirOffset, entries)
     }
 
-    /// The model code of the iPod Video (5G and 5.5G). iPodFirm supports only this model.
+    /// The model code of the iPod Video (5G and 5.5G). iPodFirm supports only the 5.5G. Refer to `IPodDisk.generation`.
     public static let videoModelCode: UInt32 = 0xB0
 
     /// The model code in the osos directory entry, also if an image checksum is incorrect.
@@ -204,7 +204,7 @@ public final class FirmwarePartition {
 
     static func samsungError(_ header: String, code: String?) -> FirmwareError {
         FirmwareError("This firmware is for an iPod classic or an iPod nano 3G or later (Samsung CPU, image header \"\(header)\"). "
-                      + "Its firmware is encrypted and signed. iPodFirm cannot change it. iPodFirm supports only the iPod Video (5G/5.5G).",
+                      + "Its firmware is encrypted and signed. iPodFirm cannot change it. iPodFirm supports only the iPod Video 5.5G.",
                       code: code)
     }
 

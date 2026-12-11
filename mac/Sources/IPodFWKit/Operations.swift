@@ -155,7 +155,7 @@ public struct OperationResult {
 
 public enum Operations {
     static func unsupported(_ model: String) -> FirmwareError {
-        FirmwareError("This iPod is not an iPod Video (5G/5.5G). Its firmware is for the model \"\(model)\". iPodFirm supports only the iPod Video.",
+        FirmwareError("This iPod is not an iPod Video (5G/5.5G). Its firmware is for the model \"\(model)\". iPodFirm supports only the iPod Video 5.5G.",
                       code: OperationResult.unsupportedIPod)
     }
 
